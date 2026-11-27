@@ -1315,7 +1315,165 @@
           </article>
         </div>
       </div>
-    </section>
+    </section><!-- ===== CATÁLOGO DINÁMICO MIRAESECUADRITO ===== -->
+<section id="catalogo-dinamico" style="max-width: 1160px; margin: 40px auto; padding: 0 16px; font-family: inherit;">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+    <div>
+      <h2 style="margin: 0; font-size: 1.75rem;">Catálogo de Cuadros</h2>
+      <p style="margin: 4px 0 0; opacity: 0.8;">Impresión en ecocuero mate sobre bastidor de madera · Consultá medidas y precios</p>
+    </div>
+
+    <!-- Botones de categoría -->
+    <div id="filtros-catalogo" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      <button type="button" data-cat="Todos" class="btn-filtro-cat activo" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: #1f2937; color: #fff; cursor: pointer; font-weight: 600;">Todos</button>
+      <button type="button" data-cat="Anime" class="btn-filtro-cat" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: transparent; color: #1f2937; cursor: pointer; font-weight: 600;">Anime</button>
+      <button type="button" data-cat="Fútbol" class="btn-filtro-cat" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: transparent; color: #1f2937; cursor: pointer; font-weight: 600;">Fútbol</button>
+      <button type="button" data-cat="Cine y Películas" class="btn-filtro-cat" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: transparent; color: #1f2937; cursor: pointer; font-weight: 600;">Cine y Películas</button>
+      <button type="button" data-cat="Abstracto" class="btn-filtro-cat" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: transparent; color: #1f2937; cursor: pointer; font-weight: 600;">Abstracto</button>
+      <button type="button" data-cat="Paisajes africanos" class="btn-filtro-cat" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #1f2937; background: transparent; color: #1f2937; cursor: pointer; font-weight: 600;">Paisajes africanos</button>
+    </div>
+  </div>
+
+  <!-- Grilla de cuadros -->
+  <div id="grilla-cuadros" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px;"></div>
+
+  <!-- Botón Ver más -->
+  <div style="text-align: center; margin-top: 28px;">
+    <button id="btn-ver-mas" type="button" style="display: none; padding: 10px 24px; border-radius: 8px; border: 1px solid #1f2937; background: #fff; color: #1f2937; font-weight: 600; cursor: pointer;">
+      Ver más cuadros
+    </button>
+  </div>
+</section>
+
+<script>
+(function () {
+  const WHATSAPP_NUM = "5493513483893";
+  const POR_TANDA = 8;
+
+  const CUADROS = [
+    {
+      titulo: "Rick and Morty Portal",
+      categoria: "Anime",
+      imagen: "RICKANDMORTY.jpg",
+      medida: "50x70 cm"
+    },
+    {
+      titulo: "Rick and Morty Edición Especial",
+      categoria: "Anime",
+      imagen: "rickmorty.jpg",
+      medida: "50x70 cm"
+    },
+    {
+      titulo: "Diseño Fútbol Ejemplo",
+      categoria: "Fútbol",
+      imagen: "logos5.png",
+      medida: "80x120 cm"
+    },
+    {
+      titulo: "Diseño Cine y Películas Ejemplo",
+      categoria: "Cine y Películas",
+      imagen: "logos5.png",
+      medida: "50x70 cm"
+    },
+    {
+      titulo: "Diseño Abstracto Ejemplo",
+      categoria: "Abstracto",
+      imagen: "logos5.png",
+      medida: "120x70 cm"
+    },
+    {
+      titulo: "Paisaje Africano Ejemplo",
+      categoria: "Paisajes africanos",
+      imagen: "logos5.png",
+      medida: "80x120 cm"
+    }
+  ];
+
+  let categoriaActual = "Todos";
+  let cantidadVisible = POR_TANDA;
+
+  const grilla = document.getElementById("grilla-cuadros");
+  const btnVerMas = document.getElementById("btn-ver-mas");
+  const botonesFiltro = document.querySelectorAll(".btn-filtro-cat");
+
+  function actualizarEstilosBotones() {
+    botonesFiltro.forEach((btn) => {
+      const activa = btn.dataset.cat === categoriaActual;
+      btn.style.background = activa ? "#1f2937" : "transparent";
+      btn.style.color = activa ? "#fff" : "#1f2937";
+    });
+  }
+
+  function renderizarCatalogo() {
+    const filtrados = categoriaActual === "Todos"
+      ? CUADROS
+      : CUADROS.filter((item) => item.categoria === categoriaActual);
+
+    const visibles = filtrados.slice(0, cantidadVisible);
+    grilla.innerHTML = "";
+
+    if (visibles.length === 0) {
+      grilla.innerHTML = '<p style="grid-column: 1 / -1; text-align: center; padding: 24px;">Todavía no hay cuadros cargados en esta categoría.</p>';
+      btnVerMas.style.display = "none";
+      return;
+    }
+
+    visibles.forEach((cuadro) => {
+      const mensaje = encodeURIComponent(
+        `Hola! Me interesa consultar por el cuadro "${cuadro.titulo}" (${cuadro.categoria}, medida ${cuadro.medida}).`
+      );
+      const urlWa = `https://wa.me/${WHATSAPP_NUM}?text=${mensaje}`;
+
+      const card = document.createElement("article");
+      card.style.cssText = "border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #fff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.05);";
+
+      card.innerHTML = `
+        <div>
+          <div style="aspect-ratio: 4 / 3; overflow: hidden; background: #f3f4f6;">
+            <img src="${cuadro.imagen}" alt="${cuadro.titulo}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          </div>
+          <div style="padding: 14px;">
+            <span style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4b5563;">${cuadro.categoria}</span>
+            <h3 style="margin: 6px 0 4px; font-size: 1.05rem; color: #111827;">${cuadro.titulo}</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: #6b7280;">Medida sugerida: ${cuadro.medida}</p>
+          </div>
+        </div>
+        <div style="padding: 0 14px 14px;">
+          <a href="${urlWa}" target="_blank" rel="noopener noreferrer" style="display: block; text-align: center; padding: 10px 12px; border-radius: 8px; background: #16a34a; color: #fff; text-decoration: none; font-weight: 600; font-size: 0.92rem;">
+            Pedir por WhatsApp
+          </a>
+        </div>
+      `;
+      grilla.appendChild(card);
+    });
+
+    if (filtrados.length > cantidadVisible) {
+      btnVerMas.style.display = "inline-block";
+      btnVerMas.textContent = `Ver más cuadros (${filtrados.length - cantidadVisible} restantes)`;
+    } else {
+      btnVerMas.style.display = "none";
+    }
+  }
+
+  botonesFiltro.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      categoriaActual = btn.dataset.cat;
+      cantidadVisible = POR_TANDA;
+      actualizarEstilosBotones();
+      renderizarCatalogo();
+    });
+  });
+
+  btnVerMas.addEventListener("click", () => {
+    cantidadVisible += POR_TANDA;
+    renderizarCatalogo();
+  });
+
+  actualizarEstilosBotones();
+  renderizarCatalogo();
+})();
+</script>
+<!-- ===== FIN CATÁLOGO DINÁMICO ===== -->
 
     <!-- ======================================================================
          4. POR QUÉ ELEGIR ECOCUERO + IMPRESIÓN UV
