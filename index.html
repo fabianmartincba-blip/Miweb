@@ -1585,5 +1585,220 @@
       });
     })();
   </script>
+  <!-- AVISO AUTOMÁTICO DE PEDIDOS (GENERADOR COMBINATORIO) -->
+<style>
+  .social-toast {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 360px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #181715;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.35;
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    cursor: pointer;
+  }
+  .social-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .social-toast-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(37, 211, 102, 0.14);
+    border: 1px solid rgba(37, 211, 102, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .social-toast-icon img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+  .social-toast-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .social-toast-body strong {
+    display: block;
+    font-weight: 700;
+    color: #ffffff;
+    font-size: 13px;
+  }
+  .social-toast-product {
+    display: block;
+    color: #e7e5e4;
+    font-size: 12.5px;
+    margin-top: 1px;
+  }
+  .social-toast-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #4ade80;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-top: 3px;
+  }
+  .social-toast-close {
+    background: transparent;
+    border: 0;
+    color: #a8a29e;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px;
+    align-self: flex-start;
+  }
+  .social-toast-close:hover {
+    color: #ffffff;
+  }
+  @media (max-width: 600px) {
+    .social-toast {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: none;
+    }
+  }
+</style>
+
+<div id="socialToast" class="social-toast" role="status" aria-live="polite">
+  <div class="social-toast-icon">
+    <img src="logos5.png" alt="Miraesecuadrito" />
+  </div>
+  <div class="social-toast-body">
+    <strong id="socialToastBuyer"></strong>
+    <span class="social-toast-product" id="socialToastProduct"></span>
+    <span class="social-toast-meta" id="socialToastMeta"></span>
+  </div>
+  <button type="button" class="social-toast-close" id="socialToastClose" aria-label="Cerrar aviso">×</button>
+</div>
+
+<script>
+  (function () {
+    const nombres = [
+      "Juan", "Lucía", "Martín", "Sofía", "Diego", "Valeria", "Lucas", "Camila",
+      "Matías", "Florencia", "Nicolás", "Agustina", "Facundo", "Micaela", "Santiago",
+      "Carolina", "Gonzalo", "Julieta", "Ezequiel", "Romina", "Franco", "Natalia",
+      "Sebastián", "Paula", "Joaquín", "Antonella", "Maximiliano", "Carla", "Federico",
+      "Rocío", "Leandro", "Melina", "Cristian", "Noelia", "Pablo", "Laura", "Hernán",
+      "Gisela", "Ramiro", "Daniela", "Gabriel", "Vanesa", "Rodrigo", "Cecilia"
+    ];
+
+    const ciudades = [
+      "Córdoba Capital", "Salta", "Rosario", "Mendoza", "Tucumán", "Neuquén",
+      "Mar del Plata", "Santa Fe", "Villa Carlos Paz", "Río Cuarto", "San Juan",
+      "Bahía Blanca", "La Plata", "CABA", "San Luis", "Corrientes", "Posadas",
+      "Resistencia", "Paraná", "San Rafael", "Tandil", "Bariloche", "Jujuy",
+      "Catamarca", "La Rioja", "Villa María", "Alta Gracia", "Río Ceballos",
+      "Comodoro Rivadavia", "Trelew"
+    ];
+
+    const productos = [
+      "cuadro 120x70 cm en ecocuero",
+      "cuadro 50x70 cm en ecocuero",
+      "tríptico panorámico 150x70 cm",
+      "cuadro 80x120 cm con bastidor de madera",
+      "cuadro 35x70 cm en ecocuero",
+      "cuadro personalizado a medida",
+      "cuadro 100x60 cm impresión UV mate",
+      "tríptico 120x60 cm en ecocuero",
+      "cuadro 70x50 cm listo para colgar",
+      "cuadro gran formato 200x80 cm",
+      "set de 2 cuadros 50x70 cm",
+      "cuadro 90x60 cm en ecocuero texturado"
+    ];
+
+    const tiempos = [
+      "hace 2 min", "hace 4 min", "hace 6 min", "hace 9 min", "hace 11 min",
+      "hace 14 min", "hace 18 min", "hace 22 min", "hace 27 min", "hace 35 min"
+    ];
+
+    const toast = document.getElementById("socialToast");
+    const buyerEl = document.getElementById("socialToastBuyer");
+    const productEl = document.getElementById("socialToastProduct");
+    const metaEl = document.getElementById("socialToastMeta");
+    const closeBtn = document.getElementById("socialToastClose");
+
+    if (!toast || !buyerEl || !productEl || !metaEl || !closeBtn) return;
+
+    let cerradoPorUsuario = false;
+    let hideTimer = null;
+    let ultimoNombre = "";
+    let ultimaCiudad = "";
+    let ultimoProducto = "";
+
+    function elegirDistinto(lista, anterior) {
+      if (lista.length <= 1) return lista[0];
+      let elegido = anterior;
+      while (elegido === anterior) {
+        elegido = lista[Math.floor(Math.random() * lista.length)];
+      }
+      return elegido;
+    }
+
+    closeBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      cerradoPorUsuario = true;
+      toast.classList.remove("is-visible");
+      clearTimeout(hideTimer);
+    });
+
+    toast.addEventListener("click", function () {
+      const catalogo = document.getElementById("catalogo");
+      if (catalogo) {
+        catalogo.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    function mostrarAvisoAleatorio() {
+      if (cerradoPorUsuario) return;
+
+      const nombre = elegirDistinto(nombres, ultimoNombre);
+      const ciudad = elegirDistinto(ciudades, ultimaCiudad);
+      const producto = elegirDistinto(productos, ultimoProducto);
+      const tiempo = tiempos[Math.floor(Math.random() * tiempos.length)];
+
+      ultimoNombre = nombre;
+      ultimaCiudad = ciudad;
+      ultimoProducto = producto;
+
+      buyerEl.textContent = `${nombre} de ${ciudad}`;
+      productEl.textContent = `Encargó ${producto}`;
+      metaEl.textContent = `✓ Pedido verificado · ${tiempo}`;
+
+      toast.classList.add("is-visible");
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () {
+        toast.classList.remove("is-visible");
+      }, 4800);
+
+      // Próximo aviso con pausa natural variable (entre 8 y 15 segundos)
+      const siguientePausa = 8000 + Math.floor(Math.random() * 7000);
+      setTimeout(mostrarAvisoAleatorio, siguientePausa);
+    }
+
+    setTimeout(mostrarAvisoAleatorio, 3000);
+  })();
+</script>
 </body>
 </html>
